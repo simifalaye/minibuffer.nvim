@@ -467,6 +467,29 @@ describe("minibuffer", function()
       assert.is_true(wildtrigger_called)
     end)
 
+    it("triggers completion without autotrigger once triggered manually", function()
+      state.initialized = false
+      config.cmd.autotrigger = false
+
+      local wildtrigger_count = 0
+      helper.stub_method(vim_fn, "mode", function()
+        return "c"
+      end)
+      helper.stub_method(vim_fn, "wildtrigger", function()
+        wildtrigger_count = wildtrigger_count + 1
+      end)
+
+      minibuffer.initialize()
+
+      local callback = vim_api.nvim_create_autocmd.calls[5].refs[2].callback
+      callback()
+      assert.equal(0, wildtrigger_count)
+
+      state.cmd_triggered = true
+      callback()
+      assert.equal(1, wildtrigger_count)
+    end)
+
     it("does not trigger completion outside command-line mode", function()
       state.initialized = false
       config.cmd.autotrigger = true
