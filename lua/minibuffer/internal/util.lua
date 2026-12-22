@@ -303,6 +303,9 @@ function M.set_win_height(win, height)
   if not win or not vim.api.nvim_win_is_valid(win) then
     return
   end
+  if height > 0 and vim.api.nvim_win_get_config(win).hide then
+    vim.api.nvim_win_set_config(win, { hide = false })
+  end
   if vim.api.nvim_win_get_config(win).height == height then
     return
   end
