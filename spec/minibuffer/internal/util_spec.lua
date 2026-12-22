@@ -597,6 +597,19 @@ describe("minibuffer.internal.util", function()
       })
     end)
 
+    it("unhides a hidden window whose height already matches", function()
+      helper.stub_method(vim_api, "nvim_win_get_config", function()
+        return {
+          height = 1,
+          hide = true,
+        }
+      end)
+
+      util.set_win_height(win, 1)
+
+      assert.stub(vim_api.nvim_win_set_config).called_with(win, { hide = false })
+    end)
+
     it("does not reconfigure when the actual height already matches", function()
       helper.stub_method(vim_api, "nvim_win_get_config", function()
         return {
