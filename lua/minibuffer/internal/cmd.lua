@@ -203,6 +203,8 @@ local function on_event(event, ...)
   end
 
   if event == "popupmenu_show" then
+    -- Without "noselect", retriggering would insert a match on every change
+    state.cmd_triggered = vim.o.wildmode:find("noselect") ~= nil
     local items, selected = ...
 
     s.items = enrich_items(items)
@@ -333,6 +335,7 @@ end
 ---@return nil
 function M.disable()
   s.is_pending = false
+  state.cmd_triggered = false
 
   if not s.is_active then
     return

@@ -140,7 +140,8 @@ function minibuffer.initialize()
   vim.api.nvim_create_autocmd("CmdlineChanged", {
     group = state.augroup,
     callback = function()
-      if config.cmd.autotrigger and not cmd.is_pending() and vim.fn.mode() == "c" then
+      local autotrigger = config.cmd.autotrigger or state.cmd_triggered
+      if autotrigger and not cmd.is_pending() and vim.fn.mode() == "c" then
         vim.fn.wildtrigger()
       end
     end,

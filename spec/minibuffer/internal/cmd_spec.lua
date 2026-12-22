@@ -518,6 +518,23 @@ describe("minibuffer.internal.cmd", function()
       assert.stub(util.write_highlighted_lines).called_at_most(0)
     end)
 
+    it("remembers it was triggered only with a noselect wildmode", function()
+      local wildmode = vim.o.wildmode
+
+      vim.cmd("set wildmode=full")
+      ui_callback("popupmenu_show", { { "foo" } }, 0)
+      assert.is_false(state.cmd_triggered)
+
+      vim.cmd("set wildmode=noselect,full")
+      ui_callback("popupmenu_show", { { "foo" } }, -1)
+      assert.is_true(state.cmd_triggered)
+
+      cmd.disable()
+      assert.is_false(state.cmd_triggered)
+
+      vim.cmd("set wildmode=" .. wildmode)
+    end)
+
     it("ignores unknown events", function()
       ui_callback("popupmenu_unknown", {
         { "foo" },
