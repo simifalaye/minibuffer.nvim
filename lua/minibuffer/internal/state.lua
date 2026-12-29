@@ -13,6 +13,9 @@ M.pending_render = false
 ---@type integer|nil
 M.active_window = nil
 
+---@type integer|nil
+M.saved_cmdheight = nil
+
 ---@type minibuffer.core.Session|nil
 M.session = nil
 
@@ -31,6 +34,7 @@ M.ns = vim.api.nvim_create_namespace("minibuffer")
 --- Wipe state
 function M.cleanup()
   M.active_window = nil
+  M.saved_cmdheight = nil
   if M.session and M.session:resumable() then
     M.prev_session = M.session
   end

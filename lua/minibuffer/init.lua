@@ -146,6 +146,31 @@ function minibuffer.initialize()
     end,
   })
 
+  vim.api.nvim_create_autocmd({ "TabLeave", "TabNew", "TabEnter" }, {
+    group = state.augroup,
+    callback = function(ev)
+      local win = state.active_window
+      if not state.session or not win or not vim.api.nvim_win_is_valid(win) then
+        return
+      end
+      local util = require("minibuffer.internal.util")
+      if ev.event == "TabNew" then
+        -- A new tab inherits the temporary height, but not the session windows.
+        util.set_cmdheight(state.win_states, false)
+      elseif vim.api.nvim_win_get_tabpage(win) == vim.api.nvim_get_current_tabpage() then
+        local ui = util.get_ext()
+        if ev.event == "TabLeave" then
+          state.saved_cmdheight = ui.cmdheight
+        elseif state.saved_cmdheight then
+          -- Switching back fires OptionSet with the expanded height. Keep ui2's
+          -- original value so closing the session restores the user's setting.
+          ui.cmdheight = state.saved_cmdheight
+          state.saved_cmdheight = nil
+        end
+      end
+    end,
+  })
+
   if config.cmd.autotrigger then
     vim.o.wildmode = "noselect,full"
   end
